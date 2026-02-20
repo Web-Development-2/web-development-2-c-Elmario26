@@ -1,0 +1,222 @@
+symfony -v
+symphony new ./ --webapp
+symfony  new 'my_project' --webapp
+symfony serv:start
+symfony server:stop
+
+-to create controller:
+composer require maker
+symphony console make:controller (name sa imong controller)
+php/bin console make: controller (name sa imong controller)
+
+
+connecting for database:
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: task_manager_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: task_manager_api
+      MYSQL_USER: task_manager_user
+      MYSQL_PASSWORD: task_manager_password
+    ports:
+      - "3309:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - task_manager_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: task_manager_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: task_manager_user
+      PMA_PASSWORD: task_manager_password
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - task_manager_network
+
+volumes:
+  db_data:
+
+networks:
+  task_manager_network:
+
+.env:
+MYSQL_ROOT_PASSWORD=task_manager_api_root_password
+MYSQL_DATABASE=task_manager_api
+MYSQL_USER=task_manager_api_user
+MYSQL_PASSWORD=task_manager_api_password
+
+DATABASE_URL="mysql://task_manager_user:task_manager_password@127.0.0.1:3309/task_manager_api?serverVersion=8.0.32&charset=utf8mb4"
+
+docker compose up -d
+php bin/console doctrine:database:create
+
+to make database table:
+symfony console make:entity
+symfony console make:entity (ikaw bahala)
+symphony.exe console make:migrationsymfony -v
+symphony new ./ --webapp
+symfony  new my_project --webapp
+symfony serv:start
+symfony server:stop
+
+-to create controller:
+composer require maker
+symphony console make:controller (name sa imong controller)
+php/bin console make: controller (name sa imong controller)
+
+to make database table:
+symfony console make:entity
+symfony console make:entity (ikaw bahala)
+symfony.exe console make:migration
+symfony.exe console doctrine:migration:migrate
+symfony console make:crud (ikaw bahala)
+symphony console make:entity Product
+symphony.exe console doctrine:migration:migrate
+symfony console make:crud (ikaw bahala)
+symfony console make:entity Product
+
+
+symfony password hasher:
+symfony console security:hash-password
+
+symfony clearing cache:
+symfony console cache:clear
+
+creating user:
+php bin/console make:user
+ The name of the security user class (e.g. User) [User]:
+ > User
+
+ Do you want to store user data in the database (via Doctrine)? (yes/no) [yes]:
+ > yes
+
+ Enter a property name that will be the unique "display" name for the user (e.g. email, username, uuid) [email]:
+ > email
+
+ Will this app need to hash/check user passwords? Choose No if passwords are not needed or will be checked/hashed by some other system (e.g. a single sign-on server).
+
+ Does this app need to hash/check user passwords? (yes/no) [yes]:
+ > yes
+
+ created: src/Entity/User.php
+ created: src/Repository/UserRepository.php
+ updated: src/Entity/User.php
+ updated: config/packages/security.yaml
+php bin/console make:migration
+php bin/console doctrine:migrations:migrate
+
+
+Form login:
+php bin/console make:security:form-login
+php bin/console make:controller Login
+
+ created: src/Controller/LoginController.php
+ created: templates/login/index.html.twig
+
+
+DATABASE
+symfony console make:user
+User
+yes
+username
+yes
+
+-created na
+App/Entity\User:
+            algorithm: auto
+
+symfony console make:migration
+
+
+
+symfony console make:auth
+1
+login
+login
+yes
+no
+
+
+MAKING REGISTRATION FORM
+symfony console make:registration-form
+yes
+no
+yes
+no
+
+- created na
+
+
+composer require --dev doctrine/doctrine-fixtures-bundle
+
+symfony console make:fixture
+UserFixtures
+
+use App\Entity\User
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+symfony console doctrine:fixtures:load
+no
+
+
+symfony console doctrine:fixtures:load --append
+
+
+
+
+<?php
+
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+class DashboardController extends AbstractController
+{
+    #[Route('/dashboard', name: 'app_dashboard')]
+    #[IsGranted('ROLE_USER')]
+    public function index(): Response
+    {
+        $user = $this->getUser();
+
+        // if ($this->isGranted('ROLE_ADMIN')) {
+        //     $message = "You are logged in as Admin. You have full access.";
+        // } else {
+        //     $message = "You are logged in as Regular User. Limited access granted.";
+        // }
+
+        return $this->render('dashboard/index.html.twig', [
+            // 'message' => $message,
+            'username' => $user ? $user->getUserIdentifier() : 'Guest',
+        ]);
+    }
+}
+
+
+
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+    <div >
+        <h1>Dashboard</h1>
+        {# <p>{{ message }}</p> #}
+        <p>Welcome, {{ username }}!</p>
+    </div>
+{% endblock %}
